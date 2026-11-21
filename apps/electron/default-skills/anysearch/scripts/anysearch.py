@@ -17,7 +17,7 @@ from urllib.request import Request, urlopen
 API_ORIGIN = "https://api.anysearch.com"
 TIMEOUT_SECONDS = 30
 MAX_RESPONSE_BYTES = 2_000_000
-CLIENT_ID = "proma-skill/1.0.1"
+CLIENT_ID = "proma-skill/1.0.2"
 SEARCH_FIELDS = {"query", "max_results", "tag", "params", "zone", "language"}
 
 
@@ -131,7 +131,7 @@ def validate_search(value: dict) -> dict:
         result["params"] = params
     zone = value.get("zone")
     if zone is not None:
-        if zone not in {"cn", "intl"}:
+        if zone not in ("cn", "intl"):
             raise AnySearchError("zone 仅支持 cn 或 intl")
         result["zone"] = zone
     language = value.get("language")

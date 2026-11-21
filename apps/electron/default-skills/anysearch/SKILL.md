@@ -2,7 +2,7 @@
 name: anysearch
 description: 当用户需要公开网页的最新信息、跨来源并行检索、金融/学术/代码等垂直搜索，或读取搜索结果网页正文时，使用随 Proma 分发的 AnySearch 客户端。优先遵守当前会话已有的专用工具选择规则。
 group: proma
-version: "1.0.1"
+version: "1.0.2"
 ---
 
 # AnySearch 网页搜索
