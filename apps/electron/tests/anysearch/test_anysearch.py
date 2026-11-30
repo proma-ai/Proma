@@ -206,6 +206,46 @@ class AnySearchSkillBehavior(unittest.TestCase):
         self.assertEqual(client.public_url("https://example.com/page#section"), "https://example.com/page")
         self.assertEqual(client.public_url("https://例子.测试/页面"), "https://例子.测试/页面")
 
+    def test_given_empty_userinfo_when_extracting_then_url_is_rejected(self):
+        with self.assertRaises(client.AnySearchError):
+            client.public_url("https://@example.com/")
+
+    def test_given_nonfinite_json_then_cli_rejects_before_request_without_echo(self):
+        for token in ("NaN", "Infinity", "1e999"):
+            with self.subTest(token=token), redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as err:
+                status = client.main(["search", "test", "--tag", "academic.search", "--params", '{"year_from":'+token+'}'])
+                self.assertEqual(status, 1)
+                self.assertEqual(out.getvalue(), "")
+                self.assertIn("JSON", json.loads(err.getvalue())["error"])
+
+    def test_given_nonfinite_service_json_then_response_is_rejected(self):
+        def opener(request, timeout):
+            return FakeResponse(raw=b'{"code":0,"data":{"results":[{"reading":NaN}]}}')
+
+        with self.assertRaisesRegex(client.AnySearchError, "无效 JSON"):
+            client.request_api("POST", "/v1/search", {"query": "public"}, opener=opener)
+
+    def test_given_invalid_local_key_then_no_request_and_no_raw_key_in_error(self):
+        with patch.dict(os.environ, {"ANYSEARCH_API_KEY": "example token"}, clear=True):
+            with self.assertRaises(client.AnySearchError) as raised:
+                client.request_api("POST", "/v1/search", {"query": "public"}, opener=lambda *_a, **_k: self.fail("unexpected request"))
+        self.assertNotIn("example token", str(raised.exception))
+
+    def test_given_official_api_redirect_then_it_is_not_followed(self):
+        from urllib.request import Request
+        req = Request("https://api.anysearch.com/v1/search", headers={"Authorization": "Bearer test-token"})
+        result = client.NoApiRedirect().redirect_request(req, None, 302, "Found", {}, "https://example.com/")
+        self.assertIsNone(result)
+
+    def test_given_invalid_cli_option_then_error_is_json_without_argument_echo(self):
+        with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as err:
+            status = client.main(["extract", "--unexpected-fixture"])
+        self.assertEqual(status, 1)
+        self.assertEqual(out.getvalue(), "")
+        error=json.loads(err.getvalue())
+        self.assertEqual(error["ok"], False)
+        self.assertNotIn("unexpected-fixture", error["error"])
+
 
 if __name__ == "__main__":
     unittest.main()
