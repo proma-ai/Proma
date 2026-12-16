@@ -42,6 +42,7 @@ import { downloadInstaller, launchInstaller } from '../installer-downloader'
 import { fetchInstallerManifest, findInstallerSource } from '../installer-manifest'
 import { shouldOfferWindowsShellInstaller } from './windows-shell-installer'
 import { buildPiCollaborationTools } from '../agent-collaboration-tools'
+import { buildPiSessionCommandTools } from '../agent-session-command-tools'
 import { serializePiToolResultPayload } from './pi-tool-result-json'
 import { configureWorkspaceMcp, listWorkspaceMcpServers } from '../mcp-configuration-service'
 import { getVisionRelayRouteLabel, inspectImageWithVisionRelay, isVisionRelayConfigured, isVisionRelayEligibleForModel } from '../vision-relay-service'
@@ -1612,6 +1613,24 @@ export async function buildPiBuiltinTools(
       tools.push(...collaborationTools as ToolDefinition[])
     } catch (error) {
       console.error('[Pi 桥接] 注入 collaboration 工具失败:', error)
+    }
+  }
+
+  // 会话指挥（session）：让主会话可以列出 / 读取 / 新建 / 发送 / 归档其它 Agent 会话。
+  // 与 collaboration 同一血缘边界；委派子会话不注入，避免递归扩张会话树。
+  if (ctx.triggeredBy !== 'delegation') {
+    try {
+      const sessionCommandTools = buildPiSessionCommandTools(sdk, {
+        sessionId: ctx.sessionId,
+        channelId: ctx.channelId,
+        modelId: ctx.modelId,
+        workspaceId: ctx.workspaceId,
+        permissionMode: ctx.permissionMode,
+        triggeredBy: ctx.triggeredBy,
+      })
+      tools.push(...sessionCommandTools)
+    } catch (error) {
+      console.error('[Pi 桥接] 注入 session 工具失败:', error)
     }
   }
 
