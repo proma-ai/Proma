@@ -362,6 +362,23 @@ export const MCP_INTEGRATION_CATALOG: CatalogIntegration[] = [
     },
   },
   {
+    id: 'atomicmail-mcp', name: 'Atomic Mail', iconSlug: 'asset:atomicmail', kind: 'credential',
+    description: '连接 AI Agent 的专用邮箱，按关键词搜索邮件、阅读正文并在原会话中回复。',
+    capabilities: ['邮件搜索', '发送与回复', 'Email inbox'],
+    setupUrl: 'https://docs.atomicmail.ai/mcp-remote',
+    serverName: 'atomicmail',
+    entry: remoteMcp('https://mcp.atomicmail.ai/mcp'),
+    credential: {
+      label: 'Atomic Mail API Key',
+      placeholder: '粘贴目标邮箱的 API Key',
+      helpText: '请使用已绑定到账号的专用邮箱的 API Key。连接后，Agent 可以读取该邮箱的邮件并以该邮箱的身份发送邮件。',
+      acquisitionUrl: 'https://dashboard.atomicmail.ai/',
+      acquisitionLabel: '打开 Atomic Mail 控制台',
+      headerName: 'X-API-Key',
+      credentialStorageUrl: 'https://mcp.atomicmail.ai/mcp',
+    },
+  },
+  {
     id: 'tencent-docs-mcp', name: '腾讯文档', iconSlug: 'asset:tencent-docs', kind: 'credential', priority: 10, placement: 'bottom',
     description: '使用当前腾讯文档空间的 MCP Token，安全连接文档、表格和空间工具。',
     capabilities: ['文档与表格', '空间 MCP Token', '真实连接验证'],

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { MCP_INTEGRATION_CATALOG, compareCatalogConnectionCards, type CatalogCredentialIntegration } from './integration-catalog'
+import { MCP_INTEGRATION_CATALOG, compareCatalogConnectionCards, matchesCatalogSearch, getCatalogServerNames, type CatalogCredentialIntegration } from './integration-catalog'
 
 function credentialIntegration(id: string): CatalogCredentialIntegration {
   const integration = MCP_INTEGRATION_CATALOG.find((item) => item.id === id)
@@ -42,4 +42,18 @@ test('搜索服务目录顺序固定为飞书、钉钉、企业微信、Tavily�
     .map((integration) => integration.id)
 
   expect(actual.slice(0, expected.length)).toEqual(expected)
+})
+
+test('Atomic Mail 使用单个邮箱的 API Key，目录中不保存密钥', () => {
+  const mail = credentialIntegration('atomicmail-mcp')
+  expect(mail.entry).toEqual({ type: 'http', url: 'https://mcp.atomicmail.ai/mcp', enabled: false })
+  expect(mail.credential).toMatchObject({
+    headerName: 'X-API-Key',
+    credentialStorageUrl: 'https://mcp.atomicmail.ai/mcp',
+    acquisitionUrl: 'https://dashboard.atomicmail.ai/',
+  })
+  expect(getCatalogServerNames().has('atomicmail')).toBe(true)
+  for (const term of ['Atomic Mail', '邮箱', '邮件搜索', 'email', 'inbox']) {
+    expect(matchesCatalogSearch(mail, term)).toBe(true)
+  }
 })

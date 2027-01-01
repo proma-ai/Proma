@@ -3,6 +3,7 @@ import { ChartCandlestick, Check, CircleDashed, Cloud, FileText, Mail, Orbit, Pl
 import { Switch } from '@/components/ui/switch'
 import tavilyIcon from '@/assets/integrations/tavily.png'
 import braveIcon from '@/assets/integrations/brave.svg'
+import atomicMailIcon from '@/assets/integrations/atomicmail.png'
 import exaIcon from '@/assets/integrations/exa.png'
 import tongdaxinIcon from '@/assets/integrations/tongdaxin.png'
 import qichachaIcon from '@/assets/integrations/qichacha.png'
@@ -203,6 +204,7 @@ function IntegrationCard({ name, description, capabilities, iconSlug, status, st
   const localIcon = {
     'asset:brave': braveIcon,
     'asset:tavily': tavilyIcon,
+    'asset:atomicmail': atomicMailIcon,
     'asset:exa': exaIcon,
     'asset:tongdaxin': tongdaxinIcon,
     'asset:baidu-netdisk': baiduNetdiskIcon,
